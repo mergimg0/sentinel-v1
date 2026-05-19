@@ -1,0 +1,20 @@
+{
+  "elevated_floor": 0.95,
+  "holdout_set_hash": "sha256:7f361919ba60e02144943197a7d041cec94c533b4b991ea58405a885dcec6732",
+  "in_project_floor": 0.5,
+  "is_default_floors": false,
+  "manual_floor_override_in_project": null,
+  "manual_floor_override_set_at": null,
+  "manual_floor_override_set_by": null,
+  "manual_floor_override_standalone": null,
+  "measurement_run_at": "2026-04-29T09:39:40.125669Z",
+  "precision_at_floor": {
+    "in_project": 0.9444444444444444
+  },
+  "provisional_min": 0.7,
+  "recall_at_floor": {
+    "in_project": 0.8095238095238095
+  },
+  "schema_version": "1.0",
+  "standalone_floor": 0.9
+}

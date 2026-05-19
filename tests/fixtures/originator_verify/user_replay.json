@@ -1,0 +1,7 @@
+[
+  {
+    "source_quote": "2-3% FP estimate",
+    "claim_kind": "fp_attribution",
+    "rationale": "Confidence-mismatch detector — the FP estimate of 2-3% is suspiciously low."
+  }
+]

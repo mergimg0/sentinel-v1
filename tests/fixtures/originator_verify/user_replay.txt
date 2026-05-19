@@ -1,0 +1,1 @@
+Item 6 — Confidence-mismatch detection. Genuinely shippable. Compute prose-rigor vs code/test-rigor ratio per repo; flag mismatch. 600-800 LOC, 2-3 weeks build, novel. This is the actually useful artifact buried in the pitch.

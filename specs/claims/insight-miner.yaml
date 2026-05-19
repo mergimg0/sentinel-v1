@@ -1,0 +1,17 @@
+# Mode-specific claims for insight-miner
+claims:
+  - id: im-extraction-hotpath
+    text: "extraction.py detects hot-path file access patterns"
+    code_anchor: "extraction.py:30"
+    verify_present: ["detect_hot_path"]
+    severity: acceptable
+    last_audited: 2026-04-25
+
+  - id: im-extraction-repeated-tool-usage
+    text: "extraction.py detects repeated tool usage"
+    code_anchor: "extraction.py"
+    verify_present: ["repeated", "tool"]  # paraphrase — actual fn is detect_thinking_loop or similar
+    case_insensitive: true
+    severity: informational
+    last_audited: 2026-04-25
+    notes: "Prose paraphrases — actual detectors are detect_thinking_loop, detect_session_continuity, etc."

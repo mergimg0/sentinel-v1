@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "mode_slug": "orange_team",
+  "verification_required": true,
+  "proposals_only": false,
+  "rationale": "Operational/critique mode — emits factual claims about codebase that should pass the red_team gate at standard floor."
+}

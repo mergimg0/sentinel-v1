@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "mode_slug": "prompt_forge",
+  "verification_required": false,
+  "proposals_only": true,
+  "rationale": "Generative mode — emits prompt revisions and CLAUDE.md drafts (proposals, not factual claims). Gate suppresses CLAIM-FALSIFIED for this source; only SCOPE-DRIFT possible."
+}

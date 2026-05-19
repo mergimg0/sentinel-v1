@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "mode_slug": "insight_miner",
+  "verification_required": false,
+  "proposals_only": false,
+  "rationale": "Creative mode (in CREATIVE_MODES) — proposals are exploratory; gate uses elevated floor (0.95) so only high-confidence contradictions block."
+}

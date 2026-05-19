@@ -1,0 +1,15 @@
+# Mode-specific claims for arch-sentinel
+claims:
+  - id: as-heuristics-large-module
+    text: "arch_sentinel_heuristics.py detects large modules (>500 lines)"
+    code_anchor: "arch_sentinel_heuristics.py:29"
+    verify_present: ["detect_large_module", "line_count > 500"]
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: as-heuristics-circular-import
+    text: "arch_sentinel_heuristics.py detects circular imports"
+    code_anchor: "arch_sentinel_heuristics.py:43"
+    verify_present: ["detect_circular_import"]
+    severity: serious
+    last_audited: 2026-04-25

@@ -1,0 +1,29 @@
+# Trigger phrases for new claim discovery
+# When authoring a new mode CLAUDE.md, grep your prose for these patterns
+# and ensure each occurrence has a corresponding entry in claims/<mode>.yaml.
+#
+# Future auditor versions may auto-extract claims using these triggers.
+
+# Daemon-action verbs
+the daemon (applies|emits|routes|tunes|validates|enforces|checks|requires|blocks|suppresses|deduplicates|advances|computes)
+
+# Event-flow claims
+events are (wrapped|dispatched|consumed|persisted|indexed)
+
+# Cadence/rate claims
+every \d+ (turns?|seconds?|interactions?|minutes?|hours?)
+Maximum \d+ per (turn|session|cycle|hour)
+Rolling window is \d+
+Cooldown of \d+
+TTL of \d+
+
+# Auth/boundary claims
+All (endpoints|payloads|events) require (bearer|project-id|signing)
+
+# Schedule claims
+After session end
+Before (tool execution|injection|consumption)
+
+# Endpoint shape claims
+/[a-z_]+ returns
+\b[A-Z_]+_(ENABLED|MIN|MAX|THRESHOLD|TTL)\b

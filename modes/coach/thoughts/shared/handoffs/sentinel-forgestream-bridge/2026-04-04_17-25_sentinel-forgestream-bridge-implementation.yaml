@@ -1,0 +1,103 @@
+---
+session: sentinel-forgestream-bridge
+date: 2026-04-04
+status: partial
+outcome: PARTIAL_PLUS
+---
+
+goal: Implement Sentinel x ForgeStream bridge — 8 components connecting turn-level and meeting-level GRPO loops
+now: Build from sentinel-785833 session. Start with SentinelForwarder + daemon endpoints, then wire scoring/autoresearch/cross-project.
+
+test: |
+  cd /Users/mghome/.claude/sentinel && python3 -c "from forgestream_adapter import ForgeStreamAdapter; print('adapter ok')"
+  curl -s http://127.0.0.1:9100/health | python3 -m json.tool
+
+done_this_session:
+  - task: Consumed all ForgeStream events (50+ across 6 modes) and extracted the 17K-char megalithic synthesis
+    files: []
+  - task: Analyzed both project GRPO states — ForgeStream has differentiated weights (OT:0.22, TE:0.20), Sentinel is uniform (0.167)
+    files: []
+  - task: Determined optimal session for implementation (sentinel-785833 — clean context, owns 7/8 components)
+    files: []
+
+blockers: []
+
+questions:
+  - Should high-frequency ForgeStream events (PROSODIC_FEATURE, EMOTION_STATE, ENTRAINMENT_SNAPSHOT) be batched or dropped? Synthesis flagged event volume risk — 500-event backpressure threshold on mode queues.
+  - Should ForgeStreamMode be a new 7th mode or an extension of coach?
+
+decisions:
+  - action_from_sentinel: "7/8 components are Sentinel-side code. ForgeStream session (55K tokens, 12 turns) is saturated. Sentinel session (7.6K tokens, 3 turns) is clean."
+  - one_way_dependency: "ForgeStream emits -> Sentinel consumes. No bidirectional import. HTTP bridge only."
+
+findings:
+  - core_insight: "Both systems use identical GRPO (10 perturbations, 70/30 blend, normalize) at different timescales — turn-level (3 turns) vs meeting-level (post-meeting). The gap is they never talk to each other."
+  - ecef_event_types: "17 event types in /Users/mghome/projects/forgestream/forgestream/events/schema.py:12-31. High-signal subset for routing: CLAIM, REQUIREMENT, SEED, CONTRADICTION, PROOF_OBLIGATION, VERIFIED_FINDING, RAPPORT_SCORE, MEETING_SUMMARY. NOTE: VERIFIED_FINDING is the most-used event type in production code (evaluator, improvement, enriched_synthesis, orchestrator, agents) — it was missing from the original list."
+  - forgestream_grpo_spaces: "5 independent weight spaces — evaluator (5d), rapport (4d), config (6d: 4 timeout/concurrency + 2 emotion params: emotion_stride_seconds, emotion_window_seconds), prompt (3d: extraction_granularity, tone_sensitivity, context_injection_minutes), plus per-mode strategy weights."
+  - sentinel_api_pattern: "All routes registered via register_*_routes(app, ds) in daemon_api.py, daemon_admin_api.py, daemon_context_api.py. New bridge endpoints follow same pattern."
+
+worked:
+  - "Extracting synthesis from transcript at line 244 of session 69b58809 (forgestream-fe3027)"
+  - "Cross-project GRPO comparison via /meta_grpo endpoint to decide implementation venue"
+
+failed: []
+
+next:
+  - "Component 1: Create /Users/mghome/projects/forgestream/forgestream/sentinel_bridge.py — SentinelForwarder class subscribing to EventBus, POSTing high-signal ECEF events to http://127.0.0.1:9100/api/forgestream_event. Filter: only CLAIM, REQUIREMENT, SEED, CONTRADICTION, PROOF_OBLIGATION, VERIFIED_FINDING, RAPPORT_SCORE, MEETING_SUMMARY. Batch PROSODIC/EMOTION at 10s intervals."
+  - "Component 2: Create /Users/mghome/.claude/sentinel/forgestream_adapter.py — maps ECEF EventType to Sentinel mode routing: CLAIM->insight_miner, REQUIREMENT->arch_sentinel, SEED->idea_reactor, CONTRADICTION->orange_team, RAPPORT_SCORE->coach, PROOF_OBLIGATION->arch_sentinel, PROSODIC_FEATURE->token_economist, MEETING_SUMMARY->prompt_forge."
+  - "Component 3: Add /api/forgestream_event and /api/forgestream_meeting_end endpoints in a new daemon_forgestream_api.py, registered via register_forgestream_routes(app, ds). Follow pattern in daemon_api.py:25."
+  - "Component 4: Extend scoring.py:264 score_previous_interaction() to accept optional meeting_quality: float param. ForgeStream's E(pi) becomes a delayed reward signal attributed to injections delivered during meeting prep (turns -20 to -1)."
+  - "Component 5: Extend autoresearch.py:54 _observe() to watch ForgeStream data dir (flat data/, NOT per-project subdirs — ForgeStreamConfig.data_dir defaults to 'data', configurable via FORGESTREAM_DATA_DIR env var) — weights_history.json trajectory, recurring claims, convergence stalls. Add forgestream_data_dir to AutoResearchLoop config."
+  - "Component 6: Extend cross_project.py:109 detect_transferable() to compare ForgeStream GRPO states across projects (evaluator/rapport/config weights), not just Sentinel mode weights."
+  - "Component 7: Add FORGESTREAM_BRIDGE_ENABLED=true to sentinel/config.py as feature flag."
+  - "Component 8: Optional — ForgeStreamMode as meta-GRPO over ForgeStream's GRPO. Strategy weights: evaluator_sigma, rapport_target_bias, config_sensitivity, prompt_exploration, meeting_count_trust. Reward signal = trajectory of ForgeStream E(pi) improvement session-over-session."
+
+files:
+  created:
+    - thoughts/shared/handoffs/sentinel-forgestream-bridge/2026-04-04_17-25_sentinel-forgestream-bridge-implementation.yaml
+  modified: []
+
+# --- Key file references for implementation ---
+# ForgeStream side:
+#   Event schema:     /Users/mghome/projects/forgestream/forgestream/events/schema.py:12-31 (EventType enum)
+#   Event dataclass:  /Users/mghome/projects/forgestream/forgestream/events/schema.py:34-54 (Event fields)
+#   EventBus:         /Users/mghome/projects/forgestream/forgestream/events/subscribe.py
+#   Event store:      /Users/mghome/projects/forgestream/forgestream/events/store.py
+#   Config:           /Users/mghome/projects/forgestream/forgestream/config.py (FORGESTREAM_DATA_DIR)
+#   Post-meeting:     /Users/mghome/projects/forgestream/forgestream/post_meeting.py (PostMeetingSynthesis.run)
+#   Evaluator:        /Users/mghome/projects/forgestream/forgestream/governor/evaluator.py (E(pi) computation)
+#   GRPO weights:     /Users/mghome/projects/forgestream/forgestream/governor/improvement.py
+#
+# Sentinel side:
+#   Daemon API:       /Users/mghome/.claude/sentinel/daemon_api.py:25 (register_api_routes pattern)
+#   Admin API:        /Users/mghome/.claude/sentinel/daemon_admin_api.py
+#   Context API:      /Users/mghome/.claude/sentinel/daemon_context_api.py
+#   Scoring:          /Users/mghome/.claude/sentinel/scoring.py:264 (score_previous_interaction)
+#   AutoResearch:     /Users/mghome/.claude/sentinel/autoresearch.py:54 (_observe), :173 (_integrate)
+#   Cross-project:    /Users/mghome/.claude/sentinel/cross_project.py:109 (detect_transferable)
+#   Config:           /Users/mghome/.claude/sentinel/config.py
+#   Models:           /Users/mghome/.claude/sentinel/models.py (InjectRequest, etc.)
+#   State:            /Users/mghome/.claude/sentinel/daemon_state.py (DaemonState)
+#   GRPO:             /Users/mghome/.claude/sentinel/grpo.py
+#   Meta-GRPO:        /Users/mghome/.claude/sentinel/meta_grpo.py
+#
+# Event -> Mode routing table:
+#   CLAIM             -> insight_miner  (extract actionable items)
+#   REQUIREMENT       -> arch_sentinel  (check against architecture)
+#   SEED              -> idea_reactor   (creative follow-ups)
+#   CONTRADICTION     -> orange_team    (adversarial analysis)
+#   RAPPORT_SCORE     -> coach          (relationship health tracking)
+#   PROOF_OBLIGATION  -> arch_sentinel  (formal verification queue)
+#   VERIFIED_FINDING  -> insight_miner, arch_sentinel  (verified research results — highest-volume cognitive event)
+#   ARTIFACT          -> arch_sentinel, token_economist  (code/doc artifacts)
+#   PROSODIC_FEATURE  -> token_economist (meeting efficiency)
+#   MEETING_SUMMARY   -> prompt_forge   (meeting prep suggestions)
+#   EMOTION_STATE     -> coach          (batched, 10s intervals)
+#   ENTRAINMENT_SNAPSHOT -> token_economist (batched)
+#
+# Architecture diagram (from megalithic synthesis):
+#   ForgeStream EventBus -> SentinelForwarder -> HTTP POST -> /api/forgestream_event
+#     -> ForgeStreamAdapter.route() -> mode queues (existing injection pipeline)
+#   ForgeStream PostMeetingSynthesis -> /api/forgestream_meeting_end
+#     -> scoring.py score_previous_interaction(meeting_quality=E(pi))
+#     -> delayed reward attributed to injections during meeting prep

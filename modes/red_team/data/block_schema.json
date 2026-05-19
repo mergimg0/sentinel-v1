@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sentinel/red-team/block_schema/v1.0",
+  "title": "RedTeamBlock",
+  "description": "Canonical JSON form of a red_team verdict block. Per arch-spec §G.2.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "block_type",
+    "block_id",
+    "session_id",
+    "timestamp",
+    "claim_text",
+    "evidence",
+    "confidence",
+    "paste_safety",
+    "verification_paths",
+    "audit_log_ref",
+    "source_speaker",
+    "floor_used"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "block_type": {
+      "type": "string",
+      "enum": [
+        "CLAIM-FALSIFIED",
+        "CLAIM-VERIFIED",
+        "CLAIM-PROVISIONAL",
+        "SCOPE-DRIFT",
+        "SCOPE-EVOLUTION",
+        "NO-EVIDENCE",
+        "NO-GOAL-EVIDENCE",
+        "CROSS-MODE-ALERT",
+        "USER-PUSHBACK-NOTED",
+        "NO-GOAL-DECLARED"
+      ]
+    },
+    "block_id": {
+      "type": "string",
+      "pattern": "^rt-[0-9a-f]{32}$"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "claim_text": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"]},
+          "snippet": {"type": "string"},
+          "source_path": {
+            "type": ["string", "null"],
+            "enum": [
+              "claim_code_verifier",
+              "autoresearch",
+              "conversation_rag",
+              null
+            ]
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "paste_safety": {
+      "type": "string",
+      "enum": ["none", "low", "medium", "high"]
+    },
+    "verification_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "claim_code_verifier",
+          "autoresearch",
+          "conversation_rag"
+        ]
+      }
+    },
+    "audit_log_ref": {
+      "type": "integer"
+    },
+    "source_speaker": {
+      "type": "string"
+    },
+    "floor_used": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "reentrancy_depth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "originator_verified": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

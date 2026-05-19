@@ -1,0 +1,41 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+*.log
+*.db
+*.sqlite
+*.sqlite3
+AGENTS.md
+CLAUDE.md
+.tldr/
+.DS_Store
+modes/*/.claude/cache/
+modes/*/.claude/project_context.md
+modes/*/.tldr/
+# Runtime/ephemeral files
+.claude/
+.claude/.sentinel-port
+.claude/settings.json
+.claude/settings.local.json
+.claude/tsc-cache/
+.claude/cache/
+.claude/scheduled_tasks.lock
+.claude/*.lock
+modes/*/.claude/.sentinel-port
+# Phase 4: hook configs are dynamically generated per-terminal; static
+# mode-template copies are deprecated (had stale baked tokens).
+modes/*/.claude/settings.json
+modes/*/.claude/settings.local.json
+modes/*/.codex/config.toml
+logs/
+background_policy.local.json
+
+# Archived path — preserved on archive-checker-* branches. Do not revive.
+/checker/
+
+# Runtime data emitted by research_loop_c (cycles + harvested research output)
+/.research/

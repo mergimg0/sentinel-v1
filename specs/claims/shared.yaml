@@ -1,0 +1,189 @@
+# Shared claims appearing across multiple GRPO mode CLAUDE.mds.
+# These are templated boilerplate sections — drift here breaks N modes at once.
+#
+# Schema:
+#   id: stable identifier (used in audit reports + AS injections)
+#   text: short paraphrase of the claim
+#   modes: which mode CLAUDE.mds carry this claim (or "all_grpo" for the standard 6+coach)
+#   code_anchor: file:line OR file:symbol where verification looks
+#   verify_present: list of strings that MUST appear in the anchor (success = all present)
+#   verify_value: optional — pin a specific numeric value
+#   severity: blocker | serious | acceptable | informational
+#   last_audited: ISO date
+
+claims:
+
+  - id: untrusted-wrapping
+    text: "/consume wraps payload fields in <UNTRUSTED_*> tags"
+    modes: all_grpo_plus_coach
+    code_anchor: "daemon_api.py"
+    verify_present: ["UNTRUSTED_MODEL_THINKING", "UNTRUSTED_ASSISTANT_RESPONSE", "_wrap_untrusted_payload"]
+    severity: blocker
+    last_audited: 2026-04-25
+    # Fixed 2026-04-25 by adding _wrap_untrusted_payload helper at daemon_api.py
+    # boundary, applied in consume_events. R15/G7 closed.
+
+  - id: cooldown-after-dismissals
+    text: "Dismissal cooldown gates injections per mode"
+    modes: all_grpo
+    code_anchor: "daemon_injection.py:281 config.py:393"
+    verify_present: ["COOLDOWN_AFTER_DISMISSALS", "recent_dismissals"]
+    verify_value: {file: "config.py", name: "COOLDOWN_AFTER_DISMISSALS", expected: 5}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: same-category-gap
+    text: "Minimum 2 turns between injections in same weight category"
+    modes: all_grpo
+    code_anchor: "daemon_injection.py:303 config.py:394"
+    verify_present: ["MIN_TURNS_BETWEEN_SAME_CATEGORY"]
+    verify_value: {file: "config.py", name: "MIN_TURNS_BETWEEN_SAME_CATEGORY", expected: 2}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: max-per-turn
+    text: "Up to 20 injections per turn (MAX_CURATED_PER_TURN + MAX_AUTO_INJECT_PER_TURN)"
+    modes: all_grpo
+    code_anchor: "config.py:208-209"
+    verify_value:
+      - {file: "config.py", name: "MAX_AUTO_INJECT_PER_TURN", expected: 10}
+      - {file: "config.py", name: "MAX_CURATED_PER_TURN", expected: 10}
+    severity: serious
+    last_audited: 2026-04-25
+    # Synced prose to code 2026-04-25 in 7 mode CLAUDE.mds.
+
+  - id: max-tokens-per-turn
+    text: "Max tokens per turn: 2000 (GRPO-tunable bounds 500-3000)"
+    modes: all_grpo
+    code_anchor: "config.py:210"
+    verify_value: {file: "config.py", name: "MAX_TOKENS_PER_TURN", expected: 2000}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: max-tokens-per-session
+    text: "Max tokens per session: 50000 (hard cap)"
+    modes: all_grpo
+    code_anchor: "config.py:211"
+    verify_value: {file: "config.py", name: "MAX_TOKENS_PER_SESSION", expected: 50000}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: cold-start-threshold
+    text: "Cold-start raises auto-inject threshold to 0.95"
+    modes: all_grpo
+    code_anchor: "daemon_injection.py:83"
+    verify_present: ['_auto_threshold = 0.95 if _stage == "cold"']
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: auto-inject-min
+    text: "Confidence >= 0.90 triggers auto-inject"
+    modes: all_grpo
+    code_anchor: "config.py:395"
+    verify_value: {file: "config.py", name: "AUTO_INJECT_CONFIDENCE_MIN", expected: 0.9}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: stale-pileup-ttl
+    text: "Injections older than 1 hour rotate to stale_pileup"
+    modes: all_grpo
+    code_anchor: "config.py:396 state.py:299"
+    verify_value: {file: "config.py", name: "INJECTION_TTL_HOURS", expected: 1}
+    verify_present: ["stale_pileup.jsonl", "INJECTION_TTL_HOURS"]
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: oracle-cache
+    text: "Verification oracle: 200 entries max, 8-turn TTL"
+    modes: all_grpo_plus_coach
+    code_anchor: "verification_oracle.py"
+    verify_present: ["VERIFICATION_MAX_ENTRIES", "VERIFICATION_CACHE_TTL_TURNS", "200", "8"]
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: tripwire-thresholds
+    text: "Tripwire fires at 3K/5K/10K char thinking blocks; 3-turn cooldown; max 2 queued"
+    modes: all_grpo_plus_coach
+    code_anchor: "thinking_tripwire.py:65"
+    verify_present:
+      - "threshold_extended"
+      - "threshold_struggling"
+      - "threshold_critical"
+      - "TRIPWIRE_COOLDOWN_TURNS"
+      - "TRIPWIRE_MAX_QUEUED"
+      - "3_000"
+      - "5_000"
+      - "10_000"
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: preheater
+    text: "Search preheater: 30-min refresh, 5000 file index max"
+    modes: all_grpo_plus_coach
+    code_anchor: "search_preheater.py:67"
+    verify_present: ["PREHEATER_INDEX_TTL_SECONDS", "PREHEATER_MAX_INDEX_FILES", "1800", "5000"]
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: kill-switches
+    text: "Each cognitive intervention has independent ENABLED flag"
+    modes: all_grpo_plus_coach
+    code_anchor: "config.py:222"
+    verify_present:
+      - "VERIFICATION_ORACLE_ENABLED"
+      - "THINKING_TRIPWIRE_ENABLED"
+      - "SEARCH_PREHEATER_ENABLED"
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: braintrust-5dim
+    text: "Braintrust forwards prompts, scoring, GRPO, file diffs, and thinking blocks"
+    modes: all_grpo
+    code_anchor: "braintrust_forwarder.py"
+    verify_present:
+      - "forward_thinking"
+      - "forward_prompt"
+      - "forward_grpo"
+      - "forward_scoring"
+      - "forward_diff"
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: bearer-auth-bypass
+    text: "All daemon API calls require bearer token (except /health and /hook/*)"
+    modes: all_grpo
+    code_anchor: "daemon.py:384"
+    verify_present: ["auth_middleware", "/health", "/hook/", "compare_digest"]
+    severity: acceptable
+    last_audited: 2026-04-25
+
+  - id: dag-thresholds
+    text: "DAG: DIRECT < 100 lines for security; FULL_DAG > FULL_DAG_FILE_THRESHOLD=3 files"
+    modes: ["arch-sentinel", "orange-team", "insight-miner"]
+    code_anchor: "coordination_dag.py"
+    verify_present: ["DIRECT_LINE_THRESHOLD", "FULL_DAG_FILE_THRESHOLD"]
+    verify_value:
+      - {file: "coordination_dag.py", name: "DIRECT_LINE_THRESHOLD", expected: 100}
+      - {file: "coordination_dag.py", name: "FULL_DAG_FILE_THRESHOLD", expected: 3}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: grpo-cadence-3-turns
+    text: "GRPO tunes weights every 3 turns of working session"
+    modes: all_grpo
+    code_anchor: "config.py:20 daemon_hooks.py:310"
+    verify_present: ["GRPO_TRIGGER_TURNS", "_grpo_trigger"]
+    verify_value: {file: "config.py", name: "GRPO_TRIGGER_TURNS", expected: 3}
+    severity: serious
+    last_audited: 2026-04-25
+    # Verified 2026-04-25: gate at daemon_hooks.py:310 is
+    # `state._turn_count % _grpo_trigger == 0` where _grpo_trigger=GRPO_TRIGGER_TURNS=3.
+
+  - id: rolling-window-60
+    text: "Rolling window is 60 interactions (was prose-claimed as 30; 30 was FALSE)"
+    modes: all_grpo
+    code_anchor: "daemon_hooks.py:704"
+    verify_present: ["ROLLING_WINDOW = 60"]
+    severity: serious
+    last_audited: 2026-04-25
+    # Synced prose 30→60 in 7 mode CLAUDE.mds on 2026-04-25.

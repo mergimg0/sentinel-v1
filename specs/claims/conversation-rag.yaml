@@ -1,0 +1,66 @@
+# Audit claims for the conversation RAG store + /history endpoint.
+# Validated by ~/.claude/sentinel/tools/spec_audit.py.
+
+claims:
+  - id: history-untrusted-wrap
+    text: "/history results have summary fields wrapped in <UNTRUSTED_ASSISTANT_RESPONSE>"
+    code_anchor: "daemon_history_api.py"
+    verify_present:
+      - "_wrap_untrusted_summary"
+      - "<UNTRUSTED_ASSISTANT_RESPONSE>"
+    severity: blocker
+    last_audited: 2026-04-25
+
+  - id: history-cwd-partitioning
+    text: "Ingester partitions events by per-event cwd (R12 fix — slug bleed)"
+    code_anchor: "conversation_rag.py"
+    verify_present:
+      - "_partition_by_cwd"
+      - "ev.get(\"cwd\")"
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: history-haiku-timeout
+    text: "Haiku summarizer subprocess has 30s timeout (R16 lesson)"
+    code_anchor: "conversation_rag.py config.py"
+    verify_present:
+      - "subprocess.TimeoutExpired"
+      - "HISTORY_HAIKU_TIMEOUT_SECONDS"
+    verify_value:
+      - {file: "config.py", name: "HISTORY_HAIKU_TIMEOUT_SECONDS", expected: 30}
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: history-idempotent-ingest
+    text: "Ingester is idempotent — skips if mtime unchanged since last index"
+    code_anchor: "conversation_rag.py"
+    verify_present:
+      - "ingest_state"
+      - "row[0] >= mtime"
+    severity: serious
+    last_audited: 2026-04-25
+
+  - id: history-fts5-storage
+    text: "Storage is SQLite FTS5 (lexical-only; semantic vectors deferred to v1)"
+    code_anchor: "conversation_rag.py"
+    verify_present:
+      - "USING fts5"
+      - "tokenize='porter unicode61'"
+    severity: acceptable
+    last_audited: 2026-04-25
+
+  - id: history-default-top-k
+    text: "Default top_k is 5"
+    code_anchor: "config.py"
+    verify_value:
+      - {file: "config.py", name: "HISTORY_TOP_K_DEFAULT", expected: 5}
+    severity: acceptable
+    last_audited: 2026-04-25
+
+  - id: history-ingester-interval
+    text: "Ingester runs every 300s (5 min)"
+    code_anchor: "config.py"
+    verify_value:
+      - {file: "config.py", name: "HISTORY_INGESTER_INTERVAL_SECONDS", expected: 300}
+    severity: acceptable
+    last_audited: 2026-04-25

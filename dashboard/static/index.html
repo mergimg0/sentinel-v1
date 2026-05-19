@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Dashboard</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link rel="stylesheet" href="/dashboard/static/css/dashboard.css">
+</head>
+<body>
+    <header>
+        <h1>Sentinel Dashboard</h1>
+        <div id="status-bar">
+            <span id="daemon-status">Connecting...</span>
+            <span id="project-info"></span>
+            <span id="refresh-indicator">Auto-refresh: 5s</span>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="panel" id="grpo-trajectory">
+            <h2>GRPO Orbit Trajectory</h2>
+            <div class="chart"></div>
+        </div>
+
+        <div class="panel" id="mode-weights">
+            <h2>Mode Strategy Weights</h2>
+            <div class="chart"></div>
+        </div>
+
+        <div class="panel" id="mode-activity">
+            <h2>Mode Activity</h2>
+            <div class="chart"></div>
+        </div>
+
+        <div class="panel" id="injection-outcomes">
+            <h2>Injection Outcomes</h2>
+            <div class="chart"></div>
+        </div>
+
+        <div class="panel" id="scoring-distribution">
+            <h2>Scoring Distribution</h2>
+            <div class="chart"></div>
+        </div>
+
+        <div class="panel" id="project-overview">
+            <h2>Project Overview</h2>
+            <div class="chart"></div>
+        </div>
+    </div>
+
+    <script src="/dashboard/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Mode-specific claims for orange-team (deduplication detector + DAG roles)
+# Inherits all entries from shared.yaml.
+
+claims:
+  - id: ot-adversarial-detector
+    text: "daemon detects vulnerability patterns via adversarial.py"
+    code_anchor: "adversarial.py"
+    verify_present: ["sql", "xss", "injection", "secret", "path"]  # case-insensitive grep
+    case_insensitive: true
+    severity: informational
+    last_audited: 2026-04-25
+    notes: "Spot-verification of pattern coverage pending."
+
+  - id: ot-dag-phase-2c
+    text: "OT receives Phase 2c (post-AS coupling map) for adversarial review"
+    code_anchor: "coordination_dag.py"
+    verify_present: ["OT verification", "phase"]
+    severity: serious
+    last_audited: 2026-04-25
